@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Employee Search</title>
+
+<style>
+  body{
+    font-family: Arial, sans-serif;
+    background: #eff8da;
+    margin: 20px;
+  }
+
+  /* ---------------- LOGIN SCREEN ---------------- */
+  #loginBox{
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:#000000cc;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+  }
+  #loginInner{
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    width:300px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.4);
+    text-align:center;
+  }
+  #loginInner h2{
+    margin-bottom:15px;
+    color:#1976d2;
+  }
+  #loginInner input{
+    width:90%;
+    padding:8px;
+    margin:8px 0;
+    border:1px solid #aaa;
+    border-radius:5px;
+  }
+  #loginBtn{
+    width:95%;
+    padding:10px;
+    background:#1976d2;
+    border:none;
+    color:white;
+    font-size:15px;
+    border-radius:5px;
+    cursor:pointer;
+  }
+  #loginBtn:hover{
+    background:#125da3;
+  }
+  .errorMsg{
+    color:red;
+    font-size:13px;
+    margin-top:5px;
+  }
+
+  /* ---------------- MAIN PAGE STYLE ---------------- */
+
+  header{
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  .logo-container{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-right: 15px;
+  }
+  .logo-container img{
+    height: 60px;
+  }
+
+  .titles h2{ margin: 0; font-size: 22px; color: #f03232; }
+  .titles h3{ margin: 2px 0 0; font-size: 12px; color: #0fb81d; }
+  .titles h4{ margin: 2px 0 0; font-size: 12px; color: #12ce2b; }
+
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:15px;
+  }
+
+  select,input,button{
+    padding:8px 10px;
+    font-size:14px;
+    border:1px solid #bbb;
+    border-radius:5px;
+  }
+  button{
+    cursor:pointer;
+    background:#1976d2;
+    color:white;
+    border:0;
+    transition: 0.3s;
+  }
+  button:hover{
+    background:#155a9c;
+  }
+
+  .labelText{
+    font-size:14px;
+    font-weight:600;
+    width:100%;
+    margin-bottom:-5px;
+  }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+    background:white;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    font-family: "Times New Roman", Times, serif;
+    border: 2px solid #1976d2;
+  }
+  th,td{
+    padding:10px 12px;
+    font-size:15px;
+    text-align:left;
+    border: 1px solid #1976d2;
+  }
+  th{
+    background: #5aa6f1;
+    font-weight:600;
+  }
+  tbody tr:nth-child(1){background:#f3f6fc;}
+  tbody tr:nth-child(2){background:#e8f0fe;}
+  tbody tr:nth-child(3){background:#fef8e8;}
+  tbody tr:nth-child(4){background:#e8fef4;}
+  tbody tr:nth-child(5){background:#fbe8f0;}
+  tbody tr:nth-child(even){opacity:0.95;}
+  tbody tr:hover{background:#d0e4ff;}
+
+  .empty{ text-align:center; padding:15px; }
+</style>
+</head>
+<body>
+
+
+<!-- ---------------- LOGIN POPUP ---------------- -->
+<div id="loginBox">
+  <div id="loginInner">
+    <h2>Login</h2>
+
+    <input type="text" id="u" placeholder="Username">
+    <input type="password" id="p" placeholder="Password">
+
+    <button id="loginBtn">Login</button>
+
+    <div class="errorMsg" id="err" style="display:none;">Invalid username or password!</div>
+  </div>
+</div>
+
+
+<!-- ---------------- MAIN PAGE ---------------- -->
+<header>
+  <div class="logo-container">
+    <img src="3.png" alt="Logo" />
+  </div>
+  <div class="titles">
+    <h2>धरान वितरण केन्द्र </h2>
+    <h3>धरान वितरण केन्द्रमा कार्यरत कर्मचारीहरुको</h3>
+    <h4>फोन नम्बर थाहापाऊनुहोस्</h4>
+    <h4>*************************************************</h4>
+  </div>
+</header>
+
+<div class="controls">
+
+  <div class="labelText">Select Category</div>
+
+  <select id="mainSelect">
+    <option value="">-- Select Category --</option>
+    <option value="all">All Category</option>
+    <option value="designation">Designation</option>
+    <option value="level">Level</option>
+    <option value="department">Department</option>
+  </select>
+
+  <div id="subLabel" class="labelText" style="display:none;">Select Subcategory</div>
+
+  <select id="subSelect" style="display:none;"></select>
+
+  <input id="searchInput" type="text" placeholder="(Emp. Name or Level 02)" />
+
+  <button id="searchBtn">Search</button>
+  <button id="resetBtn">Reset</button>
+
+</div>
+
+<div id="message">Search गर्नुस्… (Data loaded)</div>
+
+<table id="resultTable">
+  <thead>
+    <tr>
+      <th>Employee Name</th>
+      <th>Designation</th>
+      <th>Phone</th>
+      <th>Level</th>
+      <th>Department</th>
+      <th>Working</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+
+/* ---------------- LOGIN SCRIPT ---------------- */
+document.getElementById("loginBtn").onclick = () => {
+
+  let u = document.getElementById("u").value.trim();
+  let p = document.getElementById("p").value.trim();
+
+  if(u === "dharan" && p === "dharan"){
+      document.getElementById("loginBox").style.display = "none";
+  } else {
+      document.getElementById("err").style.display = "block";
+  }
+};
+
+
+/* ---------------- MAIN PAGE SCRIPT ---------------- */
+(() => {
+
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbySZ3PtICX3ZG4j3LUhvDvCA7KmAi-BXEEqrrhrjHvTBJGRmiIPHZa5P-IA_zuqHN5a/exec";
+
+  const mainSelect = document.getElementById("mainSelect");
+  const subSelect = document.getElementById("subSelect");
+  const subLabel  = document.getElementById("subLabel");
+  const searchInput = document.getElementById("searchInput");
+  const searchBtn = document.getElementById("searchBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const messageEl = document.getElementById("message");
+  const tbody = document.querySelector("#resultTable tbody");
+
+  let allData = [];
+
+  function setMessage(t){ messageEl.textContent = t; }
+  function renderEmpty(){ tbody.innerHTML = `<tr><td colspan="6" class="empty">No Results</td></tr>`; }
+
+  function renderTable(rows){
+    tbody.innerHTML = "";
+    rows.forEach((r,i) => {
+      const tr = document.createElement("tr");
+      tr.style.background = ["#f3f6fc","#e8f0fe","#fef8e8","#e8fef4","#fbe8f0"][i%5];
+      tr.innerHTML = `
+        <td>${r.employeeName}</td>
+        <td>${r.designation}</td>
+        <td>${r.phone}</td>
+        <td>${r.level}</td>
+        <td>${r.department}</td>
+        <td>${r.workingFaat}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function loadData(){
+    setMessage("Loading data…");
+    try{
+      const res = await fetch(SCRIPT_URL);
+      const data = await res.json();
+      allData = data.map(r => ({
+        employeeName: r.employeeName || r.A || "",
+        designation: r.designation || r.B || "",
+        phone: r.phone || r.C || "",
+        level: r.level || r.D || "",
+        department: r.department || r.E || "",
+        workingFaat: r.workingFaat || r.F || ""
+      }));
+      setMessage("Data loaded. Search or select category.");
+    }catch(e){
+      setMessage("Failed to load data.");
+    }
+  }
+
+  function updateSubOptions(){
+    const v = mainSelect.value;
+    subSelect.style.display = "none";
+    subLabel.style.display = "none";
+    subSelect.innerHTML = "";
+
+    if(v === "all" || v === "") return;
+
+    let opts = [];
+    if(v === "designation") opts = [...new Set(allData.map(d=>d.designation))].filter(d=>d);
+    if(v === "level")       opts = [...new Set(allData.map(d=>d.level))].filter(d=>d);
+    if(v === "department")  opts = [...new Set(allData.map(d=>d.department))].filter(d=>d);
+
+    if(opts.length){
+      subSelect.style.display = "inline-block";
+      subLabel.style.display = "block";
+      subSelect.innerHTML = `<option value="">-- Select --</option>` +
+                            opts.map(o => `<option value="${o}">${o}</option>`).join("");
+    }
+  }
+
+  function performSearch(){
+    const q = searchInput.value.trim().toLowerCase();
+    const main = mainSelect.value;
+    const sub = subSelect.value.trim().toLowerCase();
+
+    if(main === ""){
+      alert("पहिला category select गर्नुहोस्।");
+      return;
+    }
+    if(["designation","level","department"].includes(main) && sub === ""){
+      alert("Please select a subcategory.");
+      return;
+    }
+
+    let result = allData.filter(r => {
+      let textMatch = q === "" ? true :
+                      r.employeeName.toLowerCase().includes(q) ||
+                      r.level.toLowerCase().includes(q);
+
+      if(main === "all") return textMatch;
+
+      let match = true;
+      if(main === "designation") match = r.designation.toLowerCase() === sub;
+      if(main === "level")       match = r.level.toLowerCase() === sub;
+      if(main === "department")  match = r.department.toLowerCase() === sub;
+
+      return textMatch && match;
+    });
+
+    if(result.length === 0){ renderEmpty(); setMessage("No matching records"); }
+    else { renderTable(result); setMessage(`Found ${result.length} result(s)`); }
+  }
+
+  function resetAll(){
+    mainSelect.value = "";
+    subSelect.style.display = "none";
+    subLabel.style.display = "none";
+    subSelect.innerHTML = "";
+    searchInput.value = "";
+    tbody.innerHTML = "";
+    setMessage("Search गर्नुस्…");
+  }
+
+  mainSelect.addEventListener("change", updateSubOptions);
+  searchBtn.addEventListener("click", performSearch);
+  resetBtn.addEventListener("click", resetAll);
+  searchInput.addEventListener("keyup", e => { if(e.key==="Enter") performSearch(); });
+
+  loadData();
+})();
+</script>
+
+</body>
+</html>
